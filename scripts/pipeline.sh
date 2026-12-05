@@ -46,15 +46,25 @@ if [ "${SKIP_RENDER:-0}" != "1" ]; then
   done
   wait
   rm -rf out/final/frames && mkdir -p out/final/frames
-  for ((i=0; i<SEG; i++)); do ln -f out/seg$i/frames/*.png out/final/frames/; done
-  echo "→ 合并完成 $(ls out/final/frames | wc -l | tr -d ' ') 帧"
+  for ((i=0; i<SEG; i++)); do ln -f out/seg$i/frames/*.png out/final/frames/ 2>/dev/null || true; done
+  GOT=$(ls out/final/frames | wc -l | tr -d ' ')
+  echo "→ 合并完成 ${GOT} 帧"
+  # 渲染偶尔会提前退出（Chrome 没回收）或被杀掉；帧不齐就别合成，也别清 out/seg*，方便续渲
+  if [ "$GOT" != "$FRAMES" ]; then
+    echo "！帧数 ${GOT}/${FRAMES}，已停止：可 SEG=$SEG 重跑，或只补渲缺的段"
+    for ((i=0; i<SEG; i++)); do echo "   seg$i $(ls out/seg$i/frames 2>/dev/null | wc -l | tr -d ' ')"; done
+    exit 1
+  fi
 fi
 
 echo "→ 合成"
 python3 scripts/compose.py --frames out/final/frames --audio "$VOICE/narration.wav" --output "$OUT"
 
 echo "→ 质检"
-python3 scripts/qc.py --video "$OUT" --frames out/final/frames --subs out/subs || true
+if ! python3 scripts/qc.py --video "$OUT" --frames out/final/frames --subs out/subs; then
+  echo "！质检未通过，保留 out/seg* 与 out/final/frames（改完可 SKIP_RENDER=1 重跑）"
+  exit 1
+fi
 
 echo "→ 清理渲染帧（约 $(du -sh out/final/frames 2>/dev/null | cut -f1)）"
 rm -rf out/seg* out/final/frames

@@ -127,8 +127,13 @@ def main():
                     break
         strip, block_height = render_strip(lines, font)
         name = f"sub-{index:02d}.png"
+        # 字体 ascent/descent 和真实笔画下沿能差 5~10px，按 ascent 定位会让字压到 94% 线下面。
+        # 先裁掉底部空白，再用真实墨迹下沿反推 y，保证条底(含内边距)正好落在安全区。
+        ink = strip.split()[-1].getbbox()
+        if ink and ink[3] + 6 < strip.height:
+            strip = strip.crop((0, 0, strip.width, ink[3] + 6))
         strip.save(os.path.join(out_dir, name))
-        y = BOTTOM_LIMIT - block_height - PAD   # 条的左上角 y，使文字底边落在 94% 线
+        y = BOTTOM_LIMIT - strip.height   # 条的左上角 y：整条（含墨迹）落在 94% 线以上
         positions.append({
             "index": index,
             "file": name,

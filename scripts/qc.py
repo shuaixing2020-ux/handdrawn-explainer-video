@@ -98,7 +98,18 @@ def main():
         pos = json.load(open(pos_path, encoding="utf-8"))
         strips = pos["strips"]
         limit = pos.get("bottomLimit", int(cfg["height"] * 0.94))
-        over = [s for s in strips if s["y"] + s["height"] > limit + 2 or s["y"] < 0]
+        # 字幕条 PNG 自带透明内边距，直接用 y+height 会误报 8~16px；
+        # 先量 PNG 里真正有笔画的下沿，量不到再退回条高。
+        over = []
+        for s in strips:
+            bottom = s["y"] + s["height"]
+            png = os.path.join(args.subs, s.get("file") or f"sub-{s['index']:02d}.png")
+            if os.path.isfile(png):
+                ink = Image.open(png).convert("RGBA").split()[-1].getbbox()
+                if ink:
+                    bottom = s["y"] + ink[3]
+            if bottom > limit + 2 or s["y"] < 0:
+                over.append(s)
         if over:
             problems.append(f"{len(over)} 条字幕超出安全区：{[s['index'] for s in over][:5]}")
         else:
