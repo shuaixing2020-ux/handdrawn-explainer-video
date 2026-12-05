@@ -1,0 +1,176 @@
+[
+  {
+    "text": "先看一个现象：本地生活的竞争重点，正在从抖音、美团，转向微信。",
+    "startSec": 0.9,
+    "endSec": 8.462416666666666,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "但大多数人只看到：又能挂团购了。",
+    "startSec": 8.762416666666667,
+    "endSec": 12.647729166666666,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "真正值得注意的是，视频号POI团购背后，是一套全新的本地流量分发结构。",
+    "startSec": 12.947729166666667,
+    "endSec": 22.415875,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "抖音和美团是典型的公域逻辑：花钱买曝光，算法把人推给你的店。",
+    "startSec": 23.215875,
+    "endSec": 30.156770833333333,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "视频号不一样。",
+    "startSec": 30.456770833333334,
+    "endSec": 31.943645833333335,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "一条带门店点位的视频，会同时出现在四个地方：",
+    "startSec": 32.24364583333333,
+    "endSec": 37.26875,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "同城推荐、好友点赞后的社交扩散、微信搜一搜和地图入口，还有商家自己的社群和朋友圈。",
+    "startSec": 37.56875,
+    "endSec": 49.310375,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "同一份内容，既有平台给的公域曝光，又有人际关系带来的免费扩散。",
+    "startSec": 49.610375,
+    "endSec": 56.0141875,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "成交之后，用户还留在你的微信里。",
+    "startSec": 56.3141875,
+    "endSec": 60.106145833333336,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "它不只是流量渠道，而是流量加资产。",
+    "startSec": 60.40614583333333,
+    "endSec": 64.679375,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "但要把这套结构跑通，光靠手动上架远远不够，需要一套技术底座。",
+    "startSec": 65.479375,
+    "endSec": 72.72404166666666,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "第一层，是点位和商品中台。",
+    "startSec": 73.02404166666666,
+    "endSec": 76.46510416666666,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "门店POI认领、点位与实际经营地址匹配、多门店多城市管理。",
+    "startSec": 76.76510416666666,
+    "endSec": 85.19775,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "团购套餐批量上下架、库存同步、类目报白和资质管理。",
+    "startSec": 85.49775,
+    "endSec": 92.54025,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "门店一多，纯手工立刻承受不住。",
+    "startSec": 92.84025,
+    "endSec": 96.35460416666666,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "谁能把这一层做成批量、模板化、可复制，谁就能接住连锁客户。",
+    "startSec": 96.65460416666667,
+    "endSec": 103.34579166666667,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "第二层，是分发和履约。",
+    "startSec": 104.14579166666667,
+    "endSec": 106.8933125,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "一是内容挂载：短视频、直播、图文、朋友圈、公众号，一套素材多端挂载。",
+    "startSec": 107.1933125,
+    "endSec": 115.32875,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "二是分销分账：给店员、达人、老客设置差异化佣金，按核销结果结算。",
+    "startSec": 115.62875,
+    "endSec": 123.32735416666667,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "三是核销履约：券码核销、撤销核销、过期自动退、售后单处理。",
+    "startSec": 123.62735416666666,
+    "endSec": 131.23227083333333,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "四是数据归因：每条视频带来多少曝光、下单、核销和复购。",
+    "startSec": 131.53227083333334,
+    "endSec": 139.35595833333332,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "这四件事，恰恰是商家自己做不动、也最愿意付费的部分。",
+    "startSec": 139.65595833333333,
+    "endSec": 146.2611875,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "那服务商怎么赚钱？四条线。",
+    "startSec": 147.0611875,
+    "endSec": 149.9611875,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "SaaS订阅，按月按门店收；核销技术服务费，按成交或核销抽点。",
+    "startSec": 150.2611875,
+    "endSec": 156.9031875,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "平台内的机构服务费，用官方分账能力自动结算；代运营和同城投流，帮商家做内容和加热。",
+    "startSec": 157.2031875,
+    "endSec": 168.68683333333334,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "轻的卖工具，重的卖结果，可以叠加。",
+    "startSec": 168.98683333333332,
+    "endSec": 174.23460416666666,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "现在的窗口期在哪？",
+    "startSec": 175.03460416666667,
+    "endSec": 177.681875,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "平台还在早期，商家需求已经起来了，但成熟的工具和服务商供给明显不足。",
+    "startSec": 177.981875,
+    "endSec": 186.80054166666667,
+    "timingSource": "sentence-audio"
+  },
+  {
+    "text": "这个时间差，就是机会。",
+    "startSec": 187.10054166666666,
+    "endSec": 189.62522916666666,
+    "timingSource": "sentence-audio"
+  }
+]

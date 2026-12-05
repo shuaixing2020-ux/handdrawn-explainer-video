@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "backend": "three",
+  "capability": null,
+  "status": "manual-setup",
+  "releaseId": "code-video-20261113-r20",
+  "source": "manual",
+  "note": "three 模板由 handdrawn-explainer-video 技能自带（assets/template）。不要用平台带 audit 的入口脚本，直接 node scripts/render.mjs。",
+  "dependenciesInstalled": false,
+  "rendered": false,
+  "deliveryRequirements": {"schemaVersion": 1, "purpose": "explanation", "audio": "narration", "captions": true},
+  "deliveryReady": false,
+  "renderProfile": {"mode": "final"},
+  "plannedResolution": {"width": 1920, "height": 1080},
+  "layoutHelpers": ["layout/layout.mjs", "layout/layout.d.mts"]
+}
