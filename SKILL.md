@@ -96,6 +96,29 @@ python3 scripts/build_voice.py --speed 1.5            # 或只锁语速倍率
 `speed` 一改，`s(i, off)` 的偏移和所有动画时长（`world.js` 里统一乘 `K = 1/speed`）一起压缩，
 所以场景里所有秒数**一律按 1× 写**，不要手工换算。
 
+## 省时间、省额度
+
+一条 60 秒片子的成本，八成花在两件事上：反复生成旁白、反复抽帧看图。按下面四条压：
+
+1. **音色锁定，只补改动句**
+   第 1 句用 `text_to_audio_plus` 定音色 → 其余句一律 `audio_to_audio_plus` 带同一参考音频。
+   改文案时先跑 `python3 scripts/voice_plan.py`：它按 `sha1(音色+文本)` 对比 `raw/manifest.json`，
+   只列出需要重生成的句子。生成完 `voice_plan.py --write 3,7,12` 登记，下次不会重复生成同样的句子。
+   换音色只改 `--voice` 标识，全部句子自动失效——不会出现"一半男声一半女声"。
+
+2. **一条命令跑到底**
+   `bash scripts/pipeline.sh`：合旁白 → 出字幕 → 分段并行渲染 → 合并 → 合成 → 质检 → 删帧。
+   `PREVIEW=1` 只抽 8 帧看构图；`SKIP_VOICE=1` / `SKIP_RENDER=1` 跳过已完成段。
+   改一个页面时用 `node scripts/render.mjs --frames=A-B` 只重渲那一小段，不要全片重来。
+
+3. **看图只看一张**
+   `scripts/qc.py` 自动跑规格 / 缺帧 / 字幕安全区 / 响度，并拼一张 9 格联系表。
+   模型只需要读 `out/qc/sheet.jpg` 这一张，不用逐段抽帧——这一步能省掉大部分图片 token。
+
+4. **文案进文件，不进对话**
+   旁白、分镜、改动全部写进 `audio/sentences.json` 和 `src/scene.js`；
+   对话里只传"第几句、改什么"，避免长文本在上下文里来回。
+
 ## 画风红线
 
 - 只用 `art-style.md` 里的 9 个颜色和 7 个 WASH 底色；一屏最多 3 种底色。

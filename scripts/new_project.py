@@ -22,7 +22,8 @@ import sys
 
 SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE = os.path.join(SKILL_ROOT, "assets", "template")
-PIPELINE_SCRIPTS = ["make_subtitles.py", "compose.py", "make_sketch.py", "merge_narration.py", "contact_sheet.py"]
+PIPELINE_SCRIPTS = ["make_subtitles.py", "compose.py", "make_sketch.py", "merge_narration.py", "contact_sheet.py",
+                    "build_voice.py", "voice_plan.py", "qc.py", "pipeline.sh"]
 VOICE_REF = os.path.join(SKILL_ROOT, "assets", "voice", "reference-doubao-29s5-stereo.mp3")
 
 
