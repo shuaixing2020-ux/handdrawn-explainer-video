@@ -72,6 +72,30 @@ python3 scripts/compose.py --frames out/final/frames --output out/composed.mp4
    （`--frames=A-B` 可只渲一段，帧号是全局的），再合并。
 4. `make_subtitles.py` → `compose.py` → 质检。
 
+## 换音色 / 改语速
+
+旁白要"统一一个音色"又要"整片 1.5×"时，别逐句手动调，按这条走：
+
+1. **先定一个种子句**，用 `text_to_audio_plus` 生成第 1 句（描述里写清"女性/男性、年龄、语气、无背景音乐"）。
+2. 拿到它的 URL 后，其余每一句都用 `audio_to_audio_plus`，`prompt` 里写 `女性(@音频1)："..."`、
+   `audio_reference_url_list: [种子句 URL]`——音色靠参考锁住，逐句生成才能精确对齐字幕。
+3. 按句序存成 `audio/voice-v2/raw/sNN.wav`，然后：
+
+```bash
+python3 scripts/build_voice.py --target 128.0          # 锁总时长（原片长 ÷ 倍率）
+python3 scripts/build_voice.py --speed 1.5            # 或只锁语速倍率
+```
+
+`build_voice.py` 会裁掉每句头尾静音、按 `sentences.json` 的停顿拼接，并把 `atempo` 反解到目标总时长，
+输出 `narration.wav` + `captions.json`。`captions.json` 换成新目录后：
+
+- `src/scene.js` 的 `captions` 导入路径改过去，`SPEED` 改成同一个倍率；
+- `make_subtitles.py` 支持 `CAPTIONS_JSON=<路径> python3 scripts/make_subtitles.py`；
+- `compose.py` 传 `--audio audio/voice-v2/narration.wav`。
+
+`speed` 一改，`s(i, off)` 的偏移和所有动画时长（`world.js` 里统一乘 `K = 1/speed`）一起压缩，
+所以场景里所有秒数**一律按 1× 写**，不要手工换算。
+
 ## 画风红线
 
 - 只用 `art-style.md` 里的 9 个颜色和 7 个 WASH 底色；一屏最多 3 种底色。

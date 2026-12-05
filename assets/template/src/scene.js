@@ -9,12 +9,15 @@ import * as S from './sketch.js';
 import captions from '../audio/voice-v1/captions.json';
 
 const T = captions.map(c => c.startSec);
-const s = (i, off = 0) => T[i - 1] + off;      // 第 i 句旁白开始后 off 秒
+// SPEED：整片播放倍率。旁白若已按 1.5× 生成，这里改成 1.5，
+// 句子内偏移（s 的第二参数）与所有动画时长会同步压缩，编排不用逐条重写。
+const SPEED = 1;
+const s = (i, off = 0) => T[i - 1] + off / SPEED;   // 第 i 句旁白开始后 off 秒（1× 基准）
 const TILT = 0.82;                            // 立卡倾角：0 = 平铺在纸上，0.8 左右 = 立起来面向镜头
 
 export async function setup({canvas, stage = canvas.parentElement, width, height, fps, fontFamily = 'CodeVideo'}) {
   const px = width / 1920;
-  const W = createWorld({canvas, width, height});
+  const W = createWorld({canvas, width, height, speed: SPEED});
   const {renderer, scene, camera} = W;
   S.setPaper(S.makePaper(2048, 11));
 

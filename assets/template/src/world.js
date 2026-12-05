@@ -37,7 +37,7 @@ function hashRng(seed) {
 
 const ELEV = 0.94;               // nominal camera elevation (rad) used to face outlines toward the lens
 
-export function createWorld({canvas, width, height}) {
+export function createWorld({canvas, width, height, speed = 1}) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true});
   renderer.debug.checkShaderErrors = true;
   renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
@@ -283,7 +283,7 @@ export function createWorld({canvas, width, height}) {
   }
 
   // ───────── animation ─────────
-  function register(obj, boil = true) {
+  function register(obj, boil = false) {
     if (obj.userData.reg) return;
     obj.userData.reg = true;
     obj.userData.base = {p: obj.position.clone(), r: obj.rotation.clone(), s: obj.scale.clone()};
@@ -297,26 +297,36 @@ export function createWorld({canvas, width, height}) {
     animated.push(obj);
   }
 
+  // 整片播放倍率：所有"秒"为单位的动画时长同步压缩，
+  // 等价于先把 1× 版本渲好再整体加速（video-config.json 的 speed 字段）。
+  const SPEED = Number(speed) > 0 ? Number(speed) : 1;
+  const K = 1 / SPEED;
+
   function show(obj, t0, kind = 'pop', o = {}) {
-    register(obj, o.boil !== false);
+    register(obj, o.boil === true);      // 手绘线条的持续抖动默认关闭：落位后要真的静止
     const u = obj.userData;
     u.tIn = t0;
     u.inKind = kind;
-    u.inDur = o.dur ?? (kind === 'pop' ? 0.5 : kind === 'drop' ? 0.75 : kind === 'grow' ? 0.6 : 0.55);
+    u.inDur = (o.dur ?? (kind === 'pop' ? 0.5 : kind === 'drop' ? 0.75 : kind === 'grow' ? 0.6 : 0.55)) * K;
     u.inFrom = o.from ?? 4;
     u.inOff = o.off ?? [0, 0, 1];
+    // 入场结束后的一记阻尼回弹：晃两下、衰减到零，然后完全静止
+    u.settle = kind !== 'instant' && o.settle !== false;
+    u.settleDur = (o.settleDur ?? 0.52) * K;
+    u.settleAmp = o.settleAmp ?? 1;
     return obj;
   }
 
   function hide(obj, t0, dur = 0.4) {
     register(obj);
     obj.userData.tOut = t0;
-    obj.userData.tOutDur = dur;
+    obj.userData.tOutDur = dur * K;
     return obj;
   }
 
   function anim(obj, a) {
     register(obj);
+    if (a.dur) a = {...a, dur: a.dur * K};
     obj.userData.anims.push(a);
     obj.userData.anims.sort((x, y) => x.t0 - y.t0);
     return obj;
@@ -368,6 +378,18 @@ export function createWorld({canvas, width, height}) {
         else if (u.inKind === 'grow') { const k = Math.max(0.001, ease.out(p)); sx *= k; sz *= k; }
         else if (u.inKind === 'growY') { sy *= Math.max(0.001, ease.back(p)); }
         else if (u.inKind === 'slide') { const k = 1 - ease.out(p); px += u.inOff[0] * k; py += u.inOff[1] * k; pz += u.inOff[2] * k; opacity = p; }
+      }
+      if (u.settle) {
+        const st = t - (u.tIn + u.inDur);
+        if (st > 0 && st < u.settleDur) {
+          const tau = st / u.settleDur;
+          const damp = Math.exp(-4.6 * tau) * (1 - tau) * u.settleAmp;
+          const w = Math.sin(2 * Math.PI * 2.1 * tau);
+          rz += 0.05 * damp * w;
+          rx += 0.038 * damp * Math.cos(2 * Math.PI * 2.1 * tau);
+          const k = 1 + 0.03 * damp * Math.cos(2 * Math.PI * 2.1 * tau);
+          sx *= k; sy *= k; sz *= k;
+        }
       }
       if (u.tOut !== undefined && t > u.tOut) {
         const p = clamp((t - u.tOut) / u.tOutDur);

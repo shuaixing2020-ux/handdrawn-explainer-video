@@ -28,12 +28,18 @@ const {renderer, scene, camera} = W;   // camera FOV 32
 | 道具 | `W.pin3d(color, s)` `W.pawn3d(color, s)` `W.coin3d(r)` `W.slab(w, d, h, color)` `W.funnel3d(...)` | 颜色取调色板 |
 | 线 | `W.inkLine(pts, {color, width, world, dash, dashSize, gapSize})` `W.inkSegments(pairs, {...})` `W.ringPts(...)` | 手绘墨线/虚线 |
 | 贴图 | `W.texture(canvas)` | 把 2D canvas 变成贴图 |
-| 入场 | `W.show(obj, t0, kind = 'pop', {dur, from, off})` | kind: `pop` `drop` `rise` `grow` `growY` `slide` `instant` |
+| 入场 | `W.show(obj, t0, kind = 'pop', {dur, from, off, settle, settleDur, settleAmp, boil})` | kind: `pop` `drop` `rise` `grow` `growY` `slide` `instant`；默认落位后再晃两下、衰减到静止（`settle:false` 关掉） |
 | 退场 | `W.hide(obj, t0, dur = 0.4)`、`W.gap(obj, t0, t1)`（时间段内隐藏） | |
 | 强调 | `W.pulse` `W.spin` `W.shake` `W.move` `W.fade` `W.scaleTo` `W.float` | 见下 |
 | 擦除 | `W.wipe(obj, t0, dur = 0.9, dir = 1)` | 用裁剪平面从左到右揭开卡片 |
-| 推进 | `W.update(t)` | 每帧必须调用；内部按 `floor(t * 6)` 做 boil 抖动 |
+| 推进 | `W.update(t)` | 每帧必须调用；boil 抖动默认关闭（`show(..., {boil:true})` 才开），场面稳定不糊 |
 | 清理 | `W.dispose()` | |
+
+#### 入场回弹（settle）
+
+卡片落位后会做一次阻尼回弹：`rz` 扭一下、`rx` 前后倾一下、缩放轻微过冲，
+幅度按 `exp(-4.6τ)·(1-τ)` 衰减，`settleDur`（默认 0.52 s，随整片倍率压缩）后完全静止。
+所有时长类参数都由 `createWorld({speed})` 统一除以 `speed`，所以写场景时一律按 1× 的秒数写。
 
 强调动画签名：
 
