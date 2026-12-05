@@ -22,9 +22,10 @@ CAPTIONS = os.path.join(ROOT, "audio", "voice-v1", "captions.json")
 FONT = os.path.join(ROOT, "public", "fonts", "NotoSansSC-Regular.otf")
 CONFIG = os.path.join(ROOT, "video-config.json")
 
-FONT_SIZE = 46
+FONT_SIZE = 46          # 横屏 1920 宽基准；竖屏在 main() 里按画幅放大
+FONT_SIZE_PORTRAIT = 66
 LINE_GAP = 8            # 行间额外间距
-MAX_TEXT_WIDTH = 1680   # 单行最大宽度（1920 画面下约 87.5%）
+MAX_TEXT_WIDTH = 1680   # 单行最大宽度的上限，实际取 min(此值, 画面宽 x 87.5%)
 PAD = 12                # 条内上下留白（容纳描边与投影）
 STROKE = 5
 FILL = (255, 255, 255, 255)
@@ -36,38 +37,36 @@ NO_START = "，、；：。？！,.;:?!）)》」』"
 
 
 def wrap(text, font, max_width):
-    """优先在标点后断行，其次按宽度断行；避免行首标点与拆分英文单词。"""
-    if font.getlength(text) <= max_width:
-        return [text]
+    """贪心换行：每一行都不超过 max_width；优先断在标点后，其次按宽度硬断。
 
-    def line_ok(candidate):
-        return font.getlength(candidate) <= max_width
-
-    candidates = [i + 1 for i, ch in enumerate(text[:-1]) if ch in BREAK_AFTER]
-    best = None
-    for index in candidates:
-        head, tail = text[:index], text[index:]
-        if not head or not tail or tail[0] in NO_START:
-            continue
-        if not (line_ok(head) and line_ok(tail)):
-            continue
-        score = abs(font.getlength(head) - font.getlength(tail))
-        if best is None or score < best[0]:
-            best = (score, [head, tail])
-    if best:
-        return best[1]
-
-    cut = len(text)
-    while cut > 1 and font.getlength(text[:cut]) > max_width:
-        cut -= 1
-    if cut < len(text) and text[cut].isascii() and text[cut - 1].isascii():
-        while cut > 1 and text[cut - 1].isascii() and not text[cut - 1].isspace():
+    注意不要写成"只在两段都放得下时才用标点断点"，那样长句会退化成一个
+    超长尾行，换到小画幅或放大字号时就顶出画面。
+    """
+    lines = []
+    rest = text.strip()
+    while rest:
+        if font.getlength(rest) <= max_width:
+            lines.append(rest)
+            break
+        lo, hi = 1, len(rest)
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if font.getlength(rest[:mid]) <= max_width:
+                lo = mid
+            else:
+                hi = mid - 1
+        cut = max(1, lo)
+        best = -1
+        for i in range(max(1, int(cut * 0.55)), cut + 1):
+            if rest[i - 1] in BREAK_AFTER:
+                best = i
+        if best > 0:
+            cut = best
+        while cut > 2 and cut < len(rest) and rest[cut] in NO_START:
             cut -= 1
-        if cut <= 1:
-            cut = len(text)
-            while cut > 1 and font.getlength(text[:cut]) > max_width:
-                cut -= 1
-    return [text[:cut], text[cut:]]
+        lines.append(rest[:cut].rstrip())
+        rest = rest[cut:].lstrip()
+    return lines
 
 
 def render_strip(lines, font, width):
@@ -118,13 +117,25 @@ def main():
         width, height = config.get("width", width), config.get("height", height)
     max_text_width = min(MAX_TEXT_WIDTH, int(width * 0.875))
     bottom_limit = int(height * 0.94)
+    # 竖屏（手机）字要更大：按画面高度判断，横屏保持原字号
+    font_size = FONT_SIZE_PORTRAIT if height > width else FONT_SIZE
 
     captions = json.load(open(CAPTIONS, encoding="utf-8"))
-    font = ImageFont.truetype(FONT, FONT_SIZE)
+    font = ImageFont.truetype(FONT, font_size)
+    max_lines = 3 if height > width else 2   # 行数上限，超了就把这条的字号降一档
 
     positions = []
     for index, caption in enumerate(captions, start=1):
         lines = wrap(caption["text"], font, max_text_width)
+        if len(lines) > max_lines:
+            size = font_size
+            while size > 44:
+                size -= 2
+                trial = ImageFont.truetype(FONT, size)
+                trial_lines = wrap(caption["text"], trial, max_text_width)
+                if len(trial_lines) <= max_lines:
+                    font, lines = trial, trial_lines
+                    break
         strip, block_height = render_strip(lines, font, width)
         name = f"sub-{index:02d}.png"
         strip.save(os.path.join(out_dir, name))
@@ -140,7 +151,7 @@ def main():
         })
         print(f"{name}  y={y}  lines={len(lines)}  {caption['startSec']:.2f}-{caption['endSec']:.2f}s  {caption['text'][:24]}")
 
-    json.dump({"width": width, "height": height, "fontSize": FONT_SIZE,
+    json.dump({"width": width, "height": height, "fontSize": font_size,
                "bottomLimit": bottom_limit, "strips": positions},
               open(os.path.join(out_dir, "positions.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=2)
