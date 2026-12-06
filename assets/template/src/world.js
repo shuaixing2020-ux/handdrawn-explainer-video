@@ -372,7 +372,7 @@ export function createWorld({canvas, width, height, speed = 1}) {
       let opacity = 1;
       if (t < u.tIn + u.inDur) {
         const p = clamp((t - u.tIn) / u.inDur);
-        if (u.inKind === 'pop') { const k = Math.max(0.001, ease.back(p)); sx *= k; sy *= k; sz *= k; }
+        if (u.inKind === 'pop') { const k = Math.max(0.001, ease.back(p)); sx *= k; sy *= k; sz *= k; opacity *= clamp(p / 0.3); }
         else if (u.inKind === 'drop') py += u.inFrom * (1 - ease.bounce(p));
         else if (u.inKind === 'rise') py -= u.inFrom * (1 - ease.out(p));
         else if (u.inKind === 'grow') { const k = Math.max(0.001, ease.out(p)); sx *= k; sz *= k; }
