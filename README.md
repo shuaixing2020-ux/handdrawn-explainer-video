@@ -4,6 +4,9 @@
 
 成片形态：1920×1080 / 24fps 的 MP4，画面是暖色纸面上的墨线 + 马克笔淡彩，3D 只提供层次、投影和镜头运动。
 
+支持把**真实图片**嵌进片子：图片先铺满整屏（霸屏），再沿抛物线缩小落到纸面卡位（`W.heroPlace`），
+适合资讯、新闻、产品截图这类"必须先看一眼原图"的内容。
+
 ## 快速开始
 
 ```bash
@@ -44,6 +47,10 @@ scripts/
   make_subtitles.py      字幕条 PNG + SRT/ASS
   compose.py             帧 + 字幕条 + 旁白 → MP4（不依赖 libass）
   contact_sheet.py       抽帧联系表质检
+  qc.py                  一键质检（规格 / 缺帧 / 字幕安全区 / 响度 + 9 格联系表）
+  voice_plan.py          只列出需要重生成的句子（按 sha1 记账）
+  build_voice.py         统一音色 / 变速 / 锁总时长
+  pipeline.sh            一条命令跑完：旁白 → 字幕 → 渲染 → 合并 → 合成 → 质检
 assets/
   template/              three 渲染模板 + 最小示例场景 + 字体 + 69 项测试
   example/               一支完整长片（192 秒、29 句）的场景与字幕，只读参考
@@ -55,6 +62,12 @@ assets/
 - Node ≥ 20，本机 Chrome/Chromium（必须设 `CODE_VIDEO_BROWSER_EXECUTABLE` 为绝对路径）
 - ffmpeg / ffprobe（不需要 libass）
 - Python 3 + Pillow；`make_sketch.py` 另需 numpy + opencv-python
+
+## 许可
+
+- 代码与技能文档：MIT（见 `LICENSE`）。
+- 字体 Noto Sans SC：SIL OFL 1.1。
+- `assets/example/`、`assets/voice/` 仅作演示，不含商业再分发授权。
 
 ## 说明
 

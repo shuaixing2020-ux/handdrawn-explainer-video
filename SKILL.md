@@ -64,6 +64,55 @@ python3 scripts/compose.py --frames out/final/frames --output out/composed.mp4
 联系表抽查（`contact_sheet.py`，含 `--bottom` 看字幕带）、ffprobe 规格、响度、旁白回听。
 交付：MP4 + SRT + 一页交付说明（规格、已知瑕疵、改文案重出片的步骤）。
 
+## 图片进片：找图 → 下载 → 霸屏 → 落位
+
+需要「先看一眼原图」的内容（资讯、新闻、产品截图、界面）走这条，**不彩铅化**。
+
+1. **找图**：`image_search` 搜「主体 + 型号 + 场景」，优先横图 16:9、短边 ≥ 700px；同一件事只留最清楚的一张。
+2. **下载**：存到 `public/news/<主题>.jpg`。路径规则：场景里写 `/assets/news/x.jpg`，文件放 `public/news/x.jpg`
+   —— 渲染服务把 `/assets/` 映射到 `public/`，放成 `public/assets/news/x.jpg` 会 404。
+3. **进片**：`photoCard` 建卡 + `heroPlace` 挂动画，两行：
+
+```js
+const hero = W.photoCard(img, 4.35, 2.45, {ppu: 240});
+scene.add(hero);
+W.heroPlace(hero, {t0: s(2, 0.18), x: -12.4, z: 0, tilt: 0.82, hold: 1.35, dur: 0.9, dist: 7, arc: 1.6});
+```
+
+语义：`t0` 起这张图以「打印稿」姿态铺满整屏（始终正对镜头、按画幅算缩放），`hold` 秒后沿抛物线缩到 `(x,z)` 的纸面卡位；
+落位那一刻影子淡入、图与世界坐标锁定，之后镜头怎么推拉都不跑位。
+
+| 参数 | 默认 | 说明 |
+|---|---|---|
+| `t0` | 0 | 开始霸屏的时间，用 `s(第几句, 偏移)` |
+| `hold` | 1.4 | 霸屏停留秒数；旁白报关键数字时留 1.5–2.2 |
+| `dur` | 0.9 | 落位飞行秒数，短于 0.6 看不出「缩小」，长于 1.4 会拖 |
+| `dist` | 7 | 霸屏时离相机的距离；小于 4 会被近处道具和卡片插进来 |
+| `fill` | 1.0 | 铺满系数，>1 更满、<1 留边 |
+| `arc` | 1.5 | 抛物线高度，0 就是直线飞 |
+| `x / y / z` | 0 | 卡位，底边落在 (x, z) 上 |
+| `tilt / rotY` | 0.82 / 0 | 落位后的倾角与朝向，与 `W.put` 同义 |
+
+4. **标题卡跟上**：图落位后再 `W.show(card, t0 + hold + 0.95, 'pop', {dur: 0.45})`。
+   不要用 `'rise'` —— 卡片平放时「从地底升起」会先露出一条白边，很难看。
+5. **机位必须停**：图在飞的 1–2 秒里镜头不能动。每条资讯给「到位 + 保持」两个关键帧，
+   保持到下一句前 1.5 秒再走，否则会出现「半张图 + 半屏空白」的过渡帧。
+
+## 每日资讯视频配方
+
+一到两分钟、6 条资讯的固定结构，完整代码见 `assets/example/scene.news.js`：
+
+- 片头：纸面标题卡（`AI 日报 + 日期`）1.5 秒，随后淡出。
+- 每条：旁白一句（20–30 字，只说事实）→ 图霸屏 1.4–2 秒 → 落位 → 标题卡升起（分类 / 标题 / 关键数字 / 一句解释）。
+- 片尾：镜头拉开看一整排打印稿，屏幕文字给「来源见片尾 · 明天继续」。
+- 六条 = 六次霸屏，全片 45–60 秒；六张图落在同一排的固定卡位上，机位沿线平移。
+
+文案纪律：
+
+- 每条都能点开一个来源（官方博客 > 权威媒体 > 聚合站），不写「据传」。
+- 时间窗口写清楚（说「过去 24 小时」就必须是 24 小时内），旧闻不要混进来。
+- 旁白不念型号英文（TTS 会把 `Xing4.1` 念成字母串）：品牌和参数放标题卡，旁白说人话。
+
 ## 改文案重出片
 
 1. 改 `audio/sentences.json` 里对应句子的 `text`，只重新生成这几句的 wav。
@@ -123,7 +172,8 @@ python3 scripts/build_voice.py --speed 1.5            # 或只锁语速倍率
 
 - 只用 `art-style.md` 里的 9 个颜色和 7 个 WASH 底色；一屏最多 3 种底色。
 - 线条保持"两遍重描"（`passes: 2`），不要矢量感。
-- 照片必须先 `scripts/make_sketch.py` 彩铅化再进场景，不贴原图。
+- 照片必须先 `scripts/make_sketch.py` 彩铅化再进场景，不贴原图。**例外**：资讯截图、产品界面这类要看清原样的图，
+  用 `W.photoCard` 原图 + 纸白边 + 暖调直接进片，不彩铅化；但它必须走 `heroPlace` 的打印稿动效，不能平铺当背景。
 - 画面元素压在高度 84% 以上，底部 16% 留给字幕。
 - 3D 道具只用 `pin3d` / `pawn3d` / `coin3d` / `slab` / `funnel3d`，不加金属高光材质。
 
@@ -132,9 +182,11 @@ python3 scripts/build_voice.py --speed 1.5            # 或只锁语速倍率
 ```
 SKILL.md
 references/            画风规范、场景写法、旁白与字幕、渲染与合成、照片彩铅参考图
-scripts/               new_project.py（建工程） merge_narration.py make_sketch.py
-                       make_subtitles.py compose.py contact_sheet.py
+scripts/               new_project.py（建工程） voice_plan.py（只列改动句） build_voice.py（统一音色/变速）
+                       merge_narration.py（拼旁白+时间轴） make_sketch.py（照片彩铅化）
+                       make_subtitles.py（字幕条+SRT） compose.py（合成） contact_sheet.py（抽帧拼图）
+                       qc.py（一键质检） pipeline.sh（一条命令跑完全流程）
 assets/template/       three 渲染模板 + 最小示例场景 + 字体 + 69 项测试（new_project.py 复制它）
-assets/example/        一支完整长片的场景与字幕（只读参考）
+assets/example/        scene.poi.js 完整长片（192s）+ scene.news.js 资讯短片（六条 · 霸屏落位）
 assets/voice/          旁白参考音色（29.5 秒，48kHz 立体声）
 ```

@@ -358,6 +358,41 @@ export function createWorld({canvas, width, height, speed = 1}) {
     return obj;
   }
 
+  // ───────── 资讯图卡：先霸屏，再落位 ─────────
+  //   const hero = W.photoCard(img, 4.35, 2.45, {ppu: 240});
+  //   scene.add(hero);
+  //   W.heroPlace(hero, {t0: s(2, 0.18), x: -3.2, z: 0, tilt: TILT, hold: 1.4, dur: 0.9});
+  // t0 起这张图以"打印稿"姿态铺满整屏（相机朝向的广告牌，按画幅算缩放），
+  // hold 秒后沿抛物线缩到 (x, z) 的纸面卡位；落位后与世界坐标锁定，镜头再动也不跑位。
+  // 影子在落位瞬间淡入，图在飞行中不给影子——所以看起来是"贴"到纸上的。
+  function heroPlace(obj, o = {}) {
+    register(obj, false);
+    const u = obj.userData;
+    const tilt = o.tilt ?? 0.82;
+    const slot = {x: o.x ?? 0, y: o.y ?? 0, z: o.z ?? 0, rotY: o.rotY ?? 0};
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2 + tilt, 0, 0));
+    q.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, slot.rotY, 0)));
+    u.hero = {
+      hold: (o.hold ?? 1.4) * K,
+      dur: (o.dur ?? 0.9) * K,
+      dist: o.dist ?? 7,
+      fill: o.fill ?? 1.0,
+      arc: o.arc ?? 1.5,
+      quat: q,
+      // 卡面中心：从"底边落在 (x,z)"反推，本地 +y 在旋转后指向 (0, sin(tilt), -cos(tilt))
+      pos: new THREE.Vector3(slot.x, slot.y + (u.h / 2) * Math.sin(tilt), slot.z - (u.h / 2) * Math.cos(tilt)),
+    };
+    u.tIn = o.t0 ?? 0;
+    const sm = shadow(u.w * 1.05, 0.62, 0.4);
+    sm.position.set(slot.x, 0.016, slot.z - 0.55);
+    scene.add(sm);
+    register(sm);
+    const arrive = u.tIn + u.hero.hold + u.hero.dur * 0.55;
+    gap(sm, 0, arrive);
+    fade(sm, arrive, 0, 1, 0.45 * K);
+    return obj;
+  }
+
   function update(t) {
     const boilStep = Math.floor(t * 6);
     for (const obj of animated) {
@@ -365,6 +400,36 @@ export function createWorld({canvas, width, height, speed = 1}) {
       const visible = t >= u.tIn && !(u.tOut !== undefined && t >= u.tOut + u.tOutDur);
       obj.visible = visible;
       if (!visible) continue;
+      if (u.hero) {
+        const h = u.hero, t0 = u.tIn;
+        const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+        const fillPos = camera.position.clone().addScaledVector(dir, h.dist);
+        const vh = 2 * h.dist * Math.tan((camera.fov * Math.PI / 180) / 2);
+        const vw = vh * (width / height);
+        const fillScale = Math.max(vw / u.w, vh / u.h) * h.fill;
+        const p = clamp((t - t0 - h.hold) / h.dur);
+        if (p <= 0) {
+          obj.position.copy(fillPos);
+          obj.quaternion.copy(camera.quaternion);
+          obj.scale.setScalar(fillScale);
+        } else if (p < 1) {
+          const k = ease.inOut(p);
+          obj.position.lerpVectors(fillPos, h.pos, k);
+          obj.position.y += Math.sin(Math.PI * k) * h.arc;
+          obj.quaternion.copy(camera.quaternion).slerp(h.quat, k);
+          obj.scale.setScalar(fillScale * Math.pow(1 / fillScale, k));
+        } else {
+          obj.position.copy(h.pos);
+          obj.quaternion.copy(h.quat);
+          obj.scale.setScalar(1);
+        }
+        const op = clamp((t - t0) / (0.24 * K));
+        if (op !== u.lastOpacity) {
+          for (const it of u.mats) it.m.opacity = it.o * op;
+          u.lastOpacity = op;
+        }
+        continue;
+      }
       const b = u.base;
       let px = b.p.x, py = b.p.y, pz = b.p.z;
       let sx = b.s.x, sy = b.s.y, sz = b.s.z;
@@ -442,5 +507,5 @@ export function createWorld({canvas, width, height, speed = 1}) {
   }
 
   return {renderer, scene, camera, texture, shadow, inkLine, inkSegments, ringPts, card, put, photoCard, pin3d, pawn3d, coin3d, slab, funnel3d,
-    show, hide, anim, draw, pulse, spin, shake, move, fade, scaleTo, float, gap, wipe, update, dispose, ELEV};
+    show, hide, anim, draw, pulse, spin, shake, move, fade, scaleTo, float, gap, wipe, heroPlace, update, dispose, ELEV};
 }

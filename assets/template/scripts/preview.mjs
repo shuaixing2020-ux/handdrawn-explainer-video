@@ -30,7 +30,7 @@ async function main() {
       const target = path.resolve(path.join(root, 'public'), pathname.slice('/assets/'.length));
       response.writeHead(200, {'Content-Type': mimeType(target)});
       response.end(await fsp.readFile(target));
-    } catch {response.writeHead(404); response.end('Local asset not found.');}
+    } catch {if (response.headersSent) response.end(); else {response.writeHead(404); response.end('Local asset not found.');}}
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
